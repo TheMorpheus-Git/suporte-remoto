@@ -41,6 +41,7 @@ jobs:
     env:
       BRAND_APP_NAME: ${{ matrix.brand.app }}
       BRAND_DISPLAY_NAME: ${{ matrix.brand.display }}
+      BRAND_TITLE: ${{ matrix.brand.title }}
     steps:
       - name: Export GitHub Actions cache environment variables
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
@@ -75,6 +76,9 @@ jobs:
           cp -f $B/icon.ico flutter/windows/runner/resources/app_icon.ico
           # Ícone dos atalhos (área de trabalho / menu Iniciar) do programa instalado.
           cp -f $B/icon.ico flutter/assets/icon.ico
+          # Logo da tela inicial (até 300x60; arquivo em 2x) e ícone pequeno das telas.
+          cp -f $B/logo.png $B/logo_light.png $B/logo_dark.png flutter/assets/
+          cp -f $B/icon.png flutter/assets/icon.png
           sed -i 's/"RustDesk Remote Desktop"/"${{ matrix.brand.title }}"/; s/VALUE "ProductName", "RustDesk"/VALUE "ProductName", "${{ matrix.brand.title }}"/' flutter/windows/runner/Runner.rc
           grep -n 'FileDescription\|ProductName' flutter/windows/runner/Runner.rc
 

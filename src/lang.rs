@@ -271,7 +271,11 @@ pub fn translate_locale(name: String, locale: &str) -> String {
                 && !name.starts_with("upgrade_rustdesk_server_pro")
                 && name != "powered_by_me"
             {
-                let app_name = crate::get_app_name();
+                // Marca própria: nos textos usa o nome com espaços (ex.: "Suporte Marketing Certo").
+                let app_name = option_env!("BRAND_TITLE")
+                    .map(|x| x.trim().to_owned())
+                    .filter(|x| !x.is_empty())
+                    .unwrap_or_else(crate::get_app_name);
                 if !app_name.contains("RustDesk") {
                     s = s.replace("RustDesk", &app_name);
                 } else {

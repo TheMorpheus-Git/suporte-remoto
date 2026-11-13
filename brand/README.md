@@ -7,7 +7,8 @@ Base: RustDesk 1.5.3 (AGPL-3.0). Alterações desta cópia:
   ficam travados e a tela de servidor some para o cliente. Sem essas variáveis, o programa é o RustDesk normal.
 - `src/client.rs`: nome do técnico mostrado ao cliente = `display-name` em `[options]` do
   `%AppData%\<NomeDoApp>\config\<NomeDoApp>2.toml` deste computador; senão o nome padrão da marca.
-- `brand/marketingcerto` e `brand/botsender`: ícones de cada marca.
+- `brand/marketingcerto` e `brand/botsender`: ícones e logos (tela inicial clara/escura) de cada marca.
+- `src/lang.rs`: nos textos, "RustDesk" vira o nome da marca com espaços (`BRAND_TITLE`).
 - `.github/workflows/suporte-build.yml`: compila as duas marcas para Windows x64.
 
 Servidor: `suporte.marketingcerto.com` (hbbs/hbbr no Windows Server, portas TCP 21115-21117 e UDP 21116).
