@@ -13,6 +13,10 @@ on:
         type: boolean
         default: false
 
+# Publicar a Release precisa de escrita no repositório (o token padrão é só leitura).
+permissions:
+  contents: write
+
 env:
   SCITER_RUST_VERSION: "1.75"
   LLVM_VERSION: "15.0.6"
