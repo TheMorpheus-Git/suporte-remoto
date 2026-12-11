@@ -1,17 +1,17 @@
-﻿<#
+<#
   Servidor do Suporte remoto (RustDesk hbbs/hbbr no Windows Server).
 
-  Uso (PowerShell como administrador, na pasta onde estão hbbs.exe e hbbr.exe):
-    .\rustdesk-servidor.ps1 -Status       mostra se está tudo de pé (processos, portas, chave)
+  Uso (PowerShell como administrador, na pasta onde estao hbbs.exe e hbbr.exe):
+    .\rustdesk-servidor.ps1 -Status       mostra se esta tudo de pe (processos, portas, chave)
     .\rustdesk-servidor.ps1 -Instalar     libera o firewall do Windows e cria as tarefas:
-                                          - inicia o hbbs/hbbr ao ligar o servidor (sem ninguém logado)
+                                          - inicia o hbbs/hbbr ao ligar o servidor (sem ninguem logado)
                                           - vigia a cada 2 min e reinicia o que cair
-                                          - reinício preventivo todo dia às 04:30
+                                          - reinicio preventivo todo dia as 04:30
     .\rustdesk-servidor.ps1 -Vigiar       (usado pela tarefa) confere e reinicia se precisar
     .\rustdesk-servidor.ps1 -Reiniciar    reinicia os dois agora
-    .\rustdesk-servidor.ps1 -Remover      apaga as tarefas (não mexe no firewall nem na chave)
+    .\rustdesk-servidor.ps1 -Remover      apaga as tarefas (nao mexe no firewall nem na chave)
 
-  Importante: o hbbs lê a chave (id_ed25519) da PASTA EM QUE É INICIADO. Iniciado de outra pasta,
+  Importante: o hbbs le a chave (id_ed25519) da PASTA EM QUE E INICIADO. Iniciado de outra pasta,
   ele cria uma chave nova e todos os clientes param de conectar. Este script sempre inicia na pasta certa.
 #>
 param(
@@ -29,7 +29,7 @@ function Find-Folder {
   foreach ($c in @("C:\rustdesk-server", "C:\RustDesk-Server", "C:\rustdesk", "C:\RustDesk", "C:\Program Files\RustDesk Server")) {
     if (Test-Path (Join-Path $c "hbbs.exe")) { return $c }
   }
-  throw "Não achei o hbbs.exe. Rode de novo com -Pasta 'C:\caminho\da\pasta'."
+  throw "Nao achei o hbbs.exe. Rode de novo com -Pasta 'C:\caminho\da\pasta'."
 }
 
 $Dir = Find-Folder
@@ -38,7 +38,7 @@ function Write-Log($m) {
   $line = (Get-Date -Format "yyyy-MM-dd HH:mm:ss") + "  " + $m
   Add-Content -Path $Log -Value $line -Encoding UTF8
   Write-Host $line
-  # Guarda só as últimas 2000 linhas.
+  # Guarda so as ultimas 2000 linhas.
   if ((Get-Item $Log).Length -gt 400KB) { (Get-Content $Log -Tail 2000) | Set-Content $Log -Encoding UTF8 }
 }
 
@@ -73,7 +73,7 @@ function Start-All {
 
 function Show-Key {
   $pub = Join-Path $Dir "id_ed25519.pub"
-  if (Test-Path $pub) { "Chave pública: " + (Get-Content $pub -Raw).Trim() } else { "ATENÇÃO: não há id_ed25519.pub em $Dir" }
+  if (Test-Path $pub) { "Chave publica: " + (Get-Content $pub -Raw).Trim() } else { "ATENCAO: nao ha id_ed25519.pub em $Dir" }
 }
 
 if ($Status) {
@@ -82,20 +82,20 @@ if ($Status) {
   Write-Host (Show-Key)
   Write-Host "Esperado nos programas: bTL39rYtgkj9c2kJeBhdpr6LK2iDPSqGPM8SVAzES9Y="
   Get-ScheduledTask -TaskName "RustDesk Servidor*" -ErrorAction SilentlyContinue | Format-Table TaskName, State
-  if (Test-Path $Log) { Write-Host "`nÚltimas linhas do vigia:"; Get-Content $Log -Tail 10 }
+  if (Test-Path $Log) { Write-Host "`nUltimas linhas do vigia:"; Get-Content $Log -Tail 10 }
   exit 0
 }
 
-if ($Reiniciar) { Write-Log "Reinício pedido"; Stop-All; Start-All; Get-Health | Format-List; exit 0 }
+if ($Reiniciar) { Write-Log "Reinicio pedido"; Stop-All; Start-All; Get-Health | Format-List; exit 0 }
 
 if ($Vigiar) {
   $h = Get-Health
   $ok = $h.hbbs -and $h.hbbr -and $h.tcp21116 -and $h.udp21116 -and $h.tcp21117
   if (-not $ok) {
-    Write-Log ("Problema: " + ($h | ConvertTo-Json -Compress) + " — reiniciando")
+    Write-Log ("Problema: " + ($h | ConvertTo-Json -Compress) + " - reiniciando")
     Stop-All; Start-All
     $h2 = Get-Health
-    Write-Log ("Depois do reinício: " + ($h2 | ConvertTo-Json -Compress))
+    Write-Log ("Depois do reinicio: " + ($h2 | ConvertTo-Json -Compress))
   }
   exit 0
 }
@@ -115,7 +115,7 @@ if ($Instalar) {
   New-NetFirewallRule -DisplayName "RustDesk Servidor UDP" -Direction Inbound -Protocol UDP -LocalPort 21116 -Action Allow | Out-Null
   Write-Host "Firewall do Windows liberado (TCP 21115-21119, UDP 21116)."
 
-  # 2) Tarefas (rodam como SYSTEM, sem precisar de ninguém logado)
+  # 2) Tarefas (rodam como SYSTEM, sem precisar de ninguem logado)
   $script = $PSCommandPath
   $base = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$script`" -Pasta `"$Dir`" -Relay `"$Relay`""
   $principal = New-ScheduledTaskPrincipal -UserId "SYSTEM" -LogonType ServiceAccount -RunLevel Highest
@@ -133,7 +133,7 @@ if ($Instalar) {
   $a3 = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "$base -Reiniciar"
   $t3 = New-ScheduledTaskTrigger -Daily -At "04:30"
   Register-ScheduledTask -TaskName "RustDesk Servidor - Reinicio diario" -Action $a3 -Trigger $t3 -Principal $principal -Settings $set -Force | Out-Null
-  Write-Host "Tarefas criadas: iniciar ao ligar, vigia a cada 2 min e reinício diário às 04:30."
+  Write-Host "Tarefas criadas: iniciar ao ligar, vigia a cada 2 min e reinicio diario as 04:30."
 
   # 3) Passa a rodar pelo vigia (escondido, na pasta certa). Feche as janelas pretas antigas do hbbs/hbbr.
   Write-Log "Instalado. Reiniciando hbbs/hbbr pela pasta $Dir"
